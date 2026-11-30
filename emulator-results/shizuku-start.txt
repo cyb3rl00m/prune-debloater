@@ -1,0 +1,8 @@
+sh: /sdcard/Android/data/moe.shizuku.privileged.api/start.sh: No such file or directory
+info: starter begin
+info: killing old process...
+info: apk path is /data/app/~~h5P8Mkd2z4CyN_EE_7j9dg==/moe.shizuku.privileged.api-ArorYCixESma6RAOVDBjig==/base.apk
+info: starting server...
+info: shizuku_server pid is 5358
+info: shizuku_starter exit with 0
+shell         5358     1   15618952 131032 do_epoll_wait       0 S shizuku_server
