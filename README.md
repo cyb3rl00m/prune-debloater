@@ -194,6 +194,10 @@ Adding or improving a manufacturer: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Prune changes system software. It is designed to be safe and reversible, but you use it at your own risk. Prune is not affiliated with any phone manufacturer or with Google. Brand and product names are trademarks of their owners.
 
+## AI disclosure
+
+AI tools are actively used in Prune's development, including code generation, review and documentation. The project's vision, architecture and technical direction remain human-driven, and AI-assisted code is held to the same review, testing and quality expectations as any other contribution.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE).
