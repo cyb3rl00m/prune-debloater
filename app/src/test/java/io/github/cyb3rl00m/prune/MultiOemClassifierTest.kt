@@ -112,8 +112,11 @@ class MultiOemClassifierTest {
         assertNotNull(db.curated("com.example.a", DeviceContext(sdkInt = 34)))
         assertNull(db.curated("com.example.b", DeviceContext(firmware = "MIUI")))
         assertNotNull(db.curated("com.example.b", DeviceContext(firmware = "HyperOS")))
+        assertNull(db.curated("com.example.b", DeviceContext(firmware = null)))
         val cls = Classifier(db, DeviceContext(sdkInt = 30))
         assertEquals(Risk.UNKNOWN, cls.classify(TestData.facts("com.example.a")).risk)
+        val unknownFirmware = Classifier(db, DeviceContext(sdkInt = 35, firmware = null))
+        assertEquals(Risk.UNKNOWN, unknownFirmware.classify(TestData.facts("com.example.b")).risk)
     }
 
     @Test fun damagedRuleFileIsSkipped() {

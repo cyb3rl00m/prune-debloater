@@ -107,8 +107,10 @@ class PackageDatabase(val files: List<PruneRules>, val uad: Map<String, UadEntry
         val e = s.entry
         if (e.minSdk != null && device.sdkInt < e.minSdk) return null
         if (e.maxSdk != null && device.sdkInt > e.maxSdk) return null
-        if (e.firmware.isNotEmpty() && device.firmware != null &&
-            e.firmware.none { device.firmware.startsWith(it, ignoreCase = true) }) return null
+        if (e.firmware.isNotEmpty()) {
+            val firmware = device.firmware ?: return null
+            if (e.firmware.none { firmware.startsWith(it, ignoreCase = true) }) return null
+        }
         return s
     }
 
