@@ -104,6 +104,12 @@ data class Classification(
     val recovery: String = "",
     /** Region-specific variant (for example a .global or .india build of an app). */
     val regional: Boolean = false,
+    /** Russian UAD-ng description, separate from the upstream English community dataset. */
+    val descriptionRu: String? = null,
+    /** True when [recovery] should be rendered from the localized system-package template. */
+    val recoveryUsesSystemTemplate: Boolean = false,
+    /** True when [recovery] should be rendered from the localized user-app template. */
+    val recoveryUsesUserTemplate: Boolean = false,
 ) {
     /** Label for the package's origin: the manufacturer's name for manufacturer packages. */
     val sourceLabel: String get() = if (source == Source.OEM) manufacturer ?: source.label else source.label

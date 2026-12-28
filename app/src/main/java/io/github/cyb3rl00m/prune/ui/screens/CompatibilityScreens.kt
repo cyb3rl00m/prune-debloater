@@ -20,17 +20,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import io.github.cyb3rl00m.prune.ui.localization.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.cyb3rl00m.prune.BuildConfig
+import io.github.cyb3rl00m.prune.R
 import io.github.cyb3rl00m.prune.core.oem.CompatLevel
 import io.github.cyb3rl00m.prune.core.oem.OpStatus
 import io.github.cyb3rl00m.prune.ui.AppViewModel
@@ -68,7 +70,7 @@ fun CompatibilityScreen(vm: AppViewModel, nav: Nav) {
                 modifier = Modifier.testTag("share_report")) { Icon(Icons.Outlined.ContentCopy, "Share report") }
         }) {
         if (report == null) {
-            item { Text("Reading device…") }
+            item { Text(stringResource(R.string.device_reading)) }
             return@ScreenScaffold
         }
         val level = report.integration.compat
@@ -106,7 +108,7 @@ fun CompatibilityScreen(vm: AppViewModel, nav: Nav) {
                 KeyValue("Write secure settings", if (report.access.writeSecureSettings) "Granted" else "Not granted")
                 if (!report.access.privileged) {
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = { nav.go(Routes.SETUP) }, modifier = Modifier.fillMaxWidth()) { Text("Set up access") }
+                    OutlinedButton(onClick = { nav.go(Routes.SETUP) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.set_up_access)) }
                 }
             }
         }
@@ -165,7 +167,7 @@ fun DuplicatesScreen(vm: AppViewModel, nav: Nav) {
     val byPkg = remember(scan.apps) { scan.apps.associateBy { it.packageName } }
     ScreenScaffold("Duplicate apps", nav, "duplicates", subtitle = "App types installed more than once") {
         item {
-            Text("Phones often ship a manufacturer app and a Google app for the same job. Keep the one you use; the others can usually be disabled. Prune never selects them automatically.",
+            Text(stringResource(R.string.duplicate_apps_help),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (scan.duplicates.isEmpty()) item {

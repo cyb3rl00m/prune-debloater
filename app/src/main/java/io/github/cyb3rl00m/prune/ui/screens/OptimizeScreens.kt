@@ -34,7 +34,11 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import io.github.cyb3rl00m.prune.ui.localization.Text
+import io.github.cyb3rl00m.prune.ui.localization.localizedTitle
+import io.github.cyb3rl00m.prune.ui.localization.localizedWhy
+import io.github.cyb3rl00m.prune.ui.localization.localizedRequirement
+import io.github.cyb3rl00m.prune.ui.localization.localizedPermissionLabel
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,9 +51,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.cyb3rl00m.prune.R
 import io.github.cyb3rl00m.prune.core.model.AppPackage
 import io.github.cyb3rl00m.prune.core.optimize.OptimizationSection
 import io.github.cyb3rl00m.prune.core.plan.Executor
@@ -94,8 +100,8 @@ fun OptimizeScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav) {
                         Icon(iconOf(s), null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(s.title, style = MaterialTheme.typography.titleSmall)
-                            Text(s.requirement, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(s.localizedTitle(), style = MaterialTheme.typography.titleSmall)
+                            Text(s.localizedRequirement(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -116,11 +122,12 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
     val includeSystem = settings.showSystemInOptimizer
     LaunchedEffect(section, scan.lastScan, access.privileged, includeSystem) { ovm.load(section, includeSystem) }
     val loading = section in state.loading
+    val sectionTitle = section.localizedTitle()
     val selection = remember(section) { mutableStateOf(setOf<String>()) }
 
     fun review(title: String, changes: List<PlannedChange>) {
         if (changes.isEmpty()) return
-        vm.review(Plan(title, section.title, changes))
+        vm.review(Plan(title, sectionTitle, changes))
         nav.go(Routes.REVIEW)
     }
 
@@ -131,14 +138,14 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
         context.startActivity(intent)
     }
 
-    ScreenScaffold(section.title, nav, "section_${section.name}") {
+    ScreenScaffold(sectionTitle, nav, "section_${section.name}") {
         item {
             PruneCard {
-                Text("Why this works", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.why_works), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
-                Text(section.why, style = MaterialTheme.typography.bodyMedium)
+                Text(section.localizedWhy(), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
-                Pill("Requires: ${section.requirement}", MaterialTheme.colorScheme.secondary)
+                Pill(stringResource(R.string.requires_format, section.localizedRequirement()), MaterialTheme.colorScheme.secondary)
             }
         }
         if (loading) item {
@@ -149,7 +156,7 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                 val a = state.animations
                 item {
                     PruneCard {
-                        Text("Current scales", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.current_scales), style = MaterialTheme.typography.titleSmall)
                         if (a != null) Text("Window ${a.window}× · Transition ${a.transition}× · Animator ${a.animator}×", style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(12.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -161,7 +168,7 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                         }
                         if (!access.privileged && !access.writeSecureSettings) {
                             Spacer(Modifier.height(8.dp))
-                            Text("Without Shizuku you can still export the change as an ADB script on the review screen.",
+                            Text(stringResource(R.string.without_shizuku_export),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -172,14 +179,14 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                 if (d != null) {
                     item {
                         PruneCard {
-                            Text("Refresh rate", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.refresh_rate), style = MaterialTheme.typography.titleSmall)
                             val maxHz = d.refreshRates.maxOrNull()
                             Text("Screen supports: ${d.refreshRates.joinToString(", ") { "${it.toInt()} Hz" }.ifEmpty { "unknown" }}" +
                                 " · peak ${d.peak ?: "default"} · minimum ${d.min ?: "default"}",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
                             if (maxHz == null || d.refreshRates.size < 2) {
-                                Text("This screen has a single refresh rate, so there is nothing to change.", style = MaterialTheme.typography.bodyMedium)
+                                Text(stringResource(R.string.no_single_refresh_rate), style = MaterialTheme.typography.bodyMedium)
                             } else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 listOf(RefreshMode.DEFAULT to "Default (adaptive)", RefreshMode.ALWAYS_MAX to "Always ${maxHz.toInt()} Hz",
                                     RefreshMode.CAP_60 to "Cap at 60 Hz").forEach { (m, label) ->
@@ -204,14 +211,14 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                 val list = state.background
                 if (scan.usage.isEmpty()) item {
                     Banner("Usage access is needed to know which apps you don't use.", BannerKind.WARNING) {
-                        TextButton(onClick = { nav.go(Routes.SETUP) }) { Text("Grant usage access") }
+                        TextButton(onClick = { nav.go(Routes.SETUP) }) { Text(stringResource(R.string.grant_usage_access)) }
                     }
                 } else if (!access.privileged) item {
                     Banner("Changing background access needs Shizuku or root. You can also set each app to \"Restricted\" in Settings → Apps → app → Battery.", BannerKind.INFO)
                 }
                 if (list != null) {
-                    if (list.isEmpty() && !loading && scan.usage.isNotEmpty()) item { PruneCard { Text("No unused apps that still run in the background.") } }
-                    selectableList(list, selection.value, { selection.value = it }, subtitle = { "Last opened ${daysAgo(it.lastUsed)}" }) { ids ->
+                    if (list.isEmpty() && !loading && scan.usage.isNotEmpty()) item { PruneCard { Text(stringResource(R.string.no_unused_apps)) } }
+                    selectableList(list, selection.value, { selection.value = it }, subtitle = { stringResource(R.string.last_opened_format, daysAgo(it.lastUsed)) }) { ids ->
                         review("Restrict background activity", list.filter { it.packageName in ids }.map { vm.repo.optimizer.backgroundChange(it, true) })
                     }
                 }
@@ -226,7 +233,7 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                     if (e.systemManaged.isNotEmpty()) {
                         item { SectionHeader("Exempted by the system (${e.systemManaged.size})") }
                         item {
-                            Text("Android or the manufacturer exempt these themselves. They cannot be changed from here.",
+                            Text(stringResource(R.string.system_exemptions_detail),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         items(e.systemManaged, key = { "sys" + it.packageName }) { PackageRow(it) }
@@ -237,16 +244,16 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                 item { SystemToggle(includeSystem) { vm.update { setShowSystem(it) } } }
                 val list = state.permissions
                 if (list != null) {
-                    if (list.isEmpty() && !loading) item { PruneCard { Text("No apps hold sensitive permissions.") } }
+                    if (list.isEmpty() && !loading) item { PruneCard { Text(stringResource(R.string.no_sensitive_permissions)) } }
                     items(list, key = { it.app.packageName }) { ap ->
                         PruneCard(padding = androidx.compose.foundation.layout.PaddingValues(6.dp)) {
-                            PackageRow(ap.app, subtitle = ap.granted.joinToString { it.label }, showStatus = false,
+                            PackageRow(ap.app, subtitle = ap.granted.map { localizedPermissionLabel(it.label) }.joinToString(), showStatus = false,
                                 onClick = { openSettings(ap.app.packageName) })
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                TextButton(onClick = { openSettings(ap.app.packageName) }) { Text("Settings") }
+                                TextButton(onClick = { openSettings(ap.app.packageName) }) { Text(stringResource(R.string.settings)) }
                                 if (access.privileged) TextButton(onClick = {
                                     review("Revoke permissions: ${ap.app.label}", ap.granted.map { vm.repo.optimizer.revokeChange(ap.app, it) })
-                                }) { Text("Revoke all…") }
+                                }) { Text(stringResource(R.string.revoke_all)) }
                             }
                         }
                     }
@@ -270,7 +277,7 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                 val s = state.storage
                 if (scan.usage.isEmpty()) item {
                     Banner("Usage access is needed to read app sizes.", BannerKind.WARNING) {
-                        TextButton(onClick = { nav.go(Routes.SETUP) }) { Text("Grant usage access") }
+                        TextButton(onClick = { nav.go(Routes.SETUP) }) { Text(stringResource(R.string.grant_usage_access)) }
                     }
                 }
                 if (s != null) {
@@ -282,10 +289,10 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(10.dp))
                             Button(onClick = { review("Clear app caches", listOf(vm.repo.optimizer.trimCachesChange())) },
-                                enabled = true, modifier = Modifier.fillMaxWidth().testTag("trim_caches")) { Text("Clear all app caches…") }
+                                enabled = true, modifier = Modifier.fillMaxWidth().testTag("trim_caches")) { Text(stringResource(R.string.clear_all_caches)) }
                             Spacer(Modifier.height(6.dp))
                             OutlinedButton(onClick = { review("Storage maintenance", listOf(vm.repo.optimizer.idleMaintenanceChange())) },
-                                modifier = Modifier.fillMaxWidth().testTag("idle_maint")) { Text("Run storage maintenance (fstrim)…") }
+                                modifier = Modifier.fillMaxWidth().testTag("idle_maint")) { Text(stringResource(R.string.run_fstrim)) }
                         }
                     }
                     item { SectionHeader("Largest apps") }
@@ -298,7 +305,7 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
             OptimizationSection.RESOURCES -> {
                 if (scan.usage.isEmpty()) item {
                     Banner("Usage access is needed for screen time.", BannerKind.WARNING) {
-                        TextButton(onClick = { nav.go(Routes.SETUP) }) { Text("Grant usage access") }
+                        TextButton(onClick = { nav.go(Routes.SETUP) }) { Text(stringResource(R.string.grant_usage_access)) }
                     }
                 }
                 if (!access.privileged) item {
@@ -307,25 +314,25 @@ fun OptimizeSectionScreen(vm: AppViewModel, ovm: OptimizeViewModel, nav: Nav, se
                 val list = state.resources
                 if (list != null) {
                     item {
-                        Text("Battery figures are Android's own estimate since the last full charge. They are approximate and not available on every firmware.",
+                        Text(stringResource(R.string.battery_estimate_detail),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     items(list.take(30), key = { it.app.packageName }) { r ->
                         PackageRow(r.app, showStatus = false, onClick = { nav.go(Routes.app(r.app.packageName)) },
                             subtitle = listOfNotNull(
                                 r.batteryMah?.let { String.format(java.util.Locale.US, "%.1f mAh", it) },
-                                if (r.foregroundMs7d > 0) "${formatDuration(r.foregroundMs7d)} on screen (7 days)" else null,
+                                if (r.foregroundMs7d > 0) stringResource(R.string.foreground_time_7_days, formatDuration(r.foregroundMs7d)) else null,
                             ).joinToString(" · ").ifEmpty { r.app.packageName })
                     }
                 }
             }
             OptimizationSection.COMPILATION -> item {
                 PruneCard {
-                    Text("Runs the same job Android runs overnight. It can take 5–20 minutes and the phone may get warm. Best done while charging.",
+                    Text(stringResource(R.string.compile_detail),
                         style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(10.dp))
                     Button(onClick = { review("Compile apps now", listOf(vm.repo.optimizer.dexoptChange())) },
-                        modifier = Modifier.fillMaxWidth()) { Text("Compile apps now…") }
+                        modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.compile_apps_now)) }
                 }
             }
         }
@@ -341,7 +348,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.selectableList(
     apps: List<AppPackage>,
     selected: Set<String>,
     onSelect: (Set<String>) -> Unit,
-    subtitle: (AppPackage) -> String = { it.packageName },
+    subtitle: @Composable (AppPackage) -> String = { it.packageName },
     onOpen: ((AppPackage) -> Unit)? = null,
     onReview: (Set<String>) -> Unit,
 ) {
@@ -353,7 +360,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.selectableList(
                 Text(if (selected.size == apps.size) "None" else "All")
             }
             OutlinedButton(onClick = { onReview(selected) }, enabled = selected.isNotEmpty(), modifier = Modifier.testTag("review_selected")) {
-                Text("Review…")
+                Text(stringResource(R.string.review_selected))
             }
         }
     }
@@ -363,7 +370,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.selectableList(
             onClick = { onSelect(if (on) selected - a.packageName else selected + a.packageName) },
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (onOpen != null) TextButton(onClick = { onOpen(a) }) { Text("Settings") }
+                    if (onOpen != null) TextButton(onClick = { onOpen(a) }) { Text(stringResource(R.string.settings)) }
                     Checkbox(on, { onSelect(if (on) selected - a.packageName else selected + a.packageName) })
                 }
             })

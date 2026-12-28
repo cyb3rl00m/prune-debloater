@@ -30,7 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import io.github.cyb3rl00m.prune.ui.localization.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -40,9 +40,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.cyb3rl00m.prune.R
 import io.github.cyb3rl00m.prune.core.model.PackageStatus
+import io.github.cyb3rl00m.prune.core.optimize.RecommendationKind
+import io.github.cyb3rl00m.prune.ui.localization.localizedDuplicateCategory
 import io.github.cyb3rl00m.prune.core.plan.DebloatLevel
 import io.github.cyb3rl00m.prune.core.plan.PlanBuilder
 import io.github.cyb3rl00m.prune.core.shell.AccessKind
@@ -122,7 +127,7 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
                         "${d.integration.title}: experimental support. Prune has dedicated rules for this brand, but they are not tested on real hardware yet. Review every change."
                     else "${d.brandName}: generic compatibility. Prune uses its generic Android rules and the community database for this brand. Review every change.",
                     BannerKind.WARNING,
-                    action = { androidx.compose.material3.TextButton(onClick = { nav.go(Routes.COMPAT) }) { Text("Compatibility report") } },
+                    action = { androidx.compose.material3.TextButton(onClick = { nav.go(Routes.COMPAT) }) { Text(stringResource(R.string.compatibility_report)) } },
                 )
             }
         }
@@ -146,8 +151,8 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
 
         item {
             PruneCard {
-                Text("Debloat progress", style = MaterialTheme.typography.titleMedium)
-                Text("Share of the optional packages at this level that are already off.", style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(R.string.debloat_progress), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.progress_optional_packages), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -161,12 +166,12 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
                 LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
                     trackColor = MaterialTheme.colorScheme.surfaceVariant)
                 Spacer(Modifier.height(8.dp))
-                Text("$done of $total packages (${(fraction * 100).toInt()} %)", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.packages_progress_format, done, total, (fraction * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = { nav.tab(Routes.DEBLOAT) }, modifier = Modifier.fillMaxWidth().testTag("home_debloat")) {
                     Icon(Icons.Outlined.ContentCut, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Choose a debloat level")
+                    Text(stringResource(R.string.choose_level))
                 }
             }
         }
@@ -177,8 +182,9 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
                     Icon(Icons.Outlined.Apps, null, tint = MaterialTheme.colorScheme.secondary)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("${scan.duplicates.size} app types installed more than once", style = MaterialTheme.typography.titleSmall)
-                        Text(scan.duplicates.take(3).joinToString { it.name } + if (scan.duplicates.size > 3) "…" else "",
+                        Text(pluralStringResource(R.plurals.duplicate_app_types, scan.duplicates.size, scan.duplicates.size), style = MaterialTheme.typography.titleSmall)
+                        Text(scan.duplicates.take(3).map { localizedDuplicateCategory(it.name) }.joinToString() +
+                            if (scan.duplicates.size > 3) "…" else "",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -197,8 +203,25 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
                         Icon(Icons.Outlined.TipsAndUpdates, null, tint = MaterialTheme.colorScheme.tertiary)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(r.title, style = MaterialTheme.typography.titleSmall)
-                            Text(r.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val recommendationTitle = when (r.kind) {
+                                RecommendationKind.ANIMATIONS -> stringResource(R.string.recommend_animations_title)
+                                RecommendationKind.USAGE_ACCESS -> stringResource(R.string.recommend_usage_title)
+                                RecommendationKind.UNUSED_APPS -> pluralStringResource(
+                                    R.plurals.unused_apps_30_days, r.count, r.count)
+                                RecommendationKind.BATTERY_EXEMPTIONS -> pluralStringResource(
+                                    R.plurals.apps_ignore_battery, r.count, r.count)
+                            }
+                            val recommendationDetail = when (r.kind) {
+                                RecommendationKind.ANIMATIONS -> stringResource(
+                                    if (r.needsPrivilegedAccess) R.string.recommend_animations_access
+                                    else R.string.recommend_animations_one_tap)
+                                RecommendationKind.USAGE_ACCESS -> stringResource(R.string.recommend_usage_detail)
+                                RecommendationKind.UNUSED_APPS -> stringResource(R.string.recommend_unused_detail)
+                                RecommendationKind.BATTERY_EXEMPTIONS -> stringResource(R.string.recommend_battery_detail)
+                            }
+                            Text(recommendationTitle, style = MaterialTheme.typography.titleSmall)
+                            Text(recommendationDetail, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -225,12 +248,12 @@ fun AccessCard(active: AccessKind, privileged: Boolean, onSetup: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(if (privileged) "Access: ${active.label}" else "Limited access", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (privileged) "Prune can disable, remove and restore system packages."
-                    else "Prune can scan and explain everything. To change system packages, set up Shizuku (no root needed).",
+                    if (privileged) stringResource(R.string.access_can_change)
+                    else stringResource(R.string.access_limited_detail),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            if (!privileged) OutlinedButton(onClick = onSetup, modifier = Modifier.testTag("setup_access")) { Text("Set up") }
+            if (!privileged) OutlinedButton(onClick = onSetup, modifier = Modifier.testTag("setup_access")) { Text(stringResource(R.string.setup)) }
         }
     }
 }

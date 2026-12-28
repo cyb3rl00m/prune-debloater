@@ -30,7 +30,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import io.github.cyb3rl00m.prune.ui.localization.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,11 +41,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.cyb3rl00m.prune.R
 import io.github.cyb3rl00m.prune.core.model.RemovalMethod
 import io.github.cyb3rl00m.prune.core.plan.DebloatLevel
 import io.github.cyb3rl00m.prune.core.plan.PlanBuilder
@@ -145,13 +148,13 @@ fun CustomizeScreen(vm: AppViewModel, nav: Nav, level: DebloatLevel) {
                 onClick = { vm.reviewProfile(); nav.go(Routes.REVIEW) },
                 enabled = selected.isNotEmpty() || bgCount > 0,
                 modifier = Modifier.fillMaxWidth().testTag("review_changes"),
-            ) { Text("Review ${selected.size + bgCount} changes") }
+            ) { Text(pluralStringResource(R.plurals.review_changes_button, selected.size + bgCount, selected.size + bgCount)) }
         },
     ) {
         item { SectionHeader("Features you use") }
         item {
             PruneCard {
-                Text("Packages behind the features you keep ticked are never selected. Untick what you never use.",
+                Text(stringResource(R.string.features_kept),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -184,7 +187,7 @@ fun CustomizeScreen(vm: AppViewModel, nav: Nav, level: DebloatLevel) {
                     "Needs usage access (Setup screen)." else "Apps you haven't opened for 30 days: ${p.backgroundApps.size}.",
                     o.restrictUnusedBackground) { vm.updateProfileOptions(o.copy(restrictUnusedBackground = it)) }
                 Spacer(Modifier.height(8.dp))
-                Text("Method", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.method), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     RemovalMethod.entries.forEachIndexed { i, m ->
@@ -202,11 +205,11 @@ fun CustomizeScreen(vm: AppViewModel, nav: Nav, level: DebloatLevel) {
         }
         item {
             SectionHeader("Selected (${selected.size})") {
-                TextButton(onClick = { vm.setAllCandidates(false) }) { Text("None") }
+                TextButton(onClick = { vm.setAllCandidates(false) }) { Text(stringResource(R.string.none)) }
             }
         }
         if (selected.isEmpty()) item {
-            PruneCard { Text("Nothing selected. Everything at this level is already off, or kept by your answers above.", style = MaterialTheme.typography.bodyMedium) }
+            PruneCard { Text(stringResource(R.string.nothing_selected), style = MaterialTheme.typography.bodyMedium) }
         }
         items(selected, key = { "s_" + it.app.packageName }) { c ->
             CandidateRow(c.app, true, c.note) { vm.toggleCandidate(c.app.packageName, it) }

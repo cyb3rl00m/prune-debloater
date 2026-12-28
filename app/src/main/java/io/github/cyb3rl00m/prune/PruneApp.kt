@@ -72,7 +72,12 @@ class PruneRepository(val context: Context) {
         val files = runCatching {
             Json.parseToJsonElement(read("rules/index.json")).jsonObject["files"]!!.jsonArray.map { it.jsonPrimitive.content }
         }.getOrDefault(listOf("core.json"))
-        PackageDatabase.parse(files.mapNotNull { runCatching { read("rules/$it") }.getOrNull() }, read("packages_uad.json"))
+        val russianDescriptions = runCatching { read("packages_uad_ru.json") }.getOrDefault("{}")
+        PackageDatabase.parse(
+            files.mapNotNull { runCatching { read("rules/$it") }.getOrNull() },
+            read("packages_uad.json"),
+            russianDescriptions,
+        )
     }
     val classifier by lazy {
         Classifier(database, DeviceContext(identity.sdkInt, OemRegistry.firmwareSafe(integration, identity)?.name))

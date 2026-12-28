@@ -101,7 +101,19 @@ data class StorageSummary(val totalBytes: Long, val freeBytes: Long, val apps: L
 
 data class ResourceItem(val app: AppPackage, val foregroundMs7d: Long, val batteryMah: Double?)
 
-data class Recommendation(val section: OptimizationSection, val title: String, val detail: String)
+enum class RecommendationKind {
+    ANIMATIONS,
+    USAGE_ACCESS,
+    UNUSED_APPS,
+    BATTERY_EXEMPTIONS,
+}
+
+data class Recommendation(
+    val section: OptimizationSection,
+    val kind: RecommendationKind,
+    val count: Int = 0,
+    val needsPrivilegedAccess: Boolean = false,
+)
 
 class Optimizer(private val context: Context) {
 
@@ -308,24 +320,21 @@ class Optimizer(private val context: Context) {
         val out = mutableListOf<Recommendation>()
         val anim = animationState()
         if (anim.window >= 1f && anim.transition >= 1f && anim.animator >= 1f) {
-            out += Recommendation(OptimizationSection.ANIMATIONS, "Animations at 1×",
-                "Setting them to 0.5× halves transition time. ${if (privileged) "One tap." else "Needs Shizuku or ADB."}")
+            out += Recommendation(OptimizationSection.ANIMATIONS, RecommendationKind.ANIMATIONS,
+                needsPrivilegedAccess = !privileged)
         }
         if (usage.isEmpty()) {
-            out += Recommendation(OptimizationSection.RESOURCES, "Grant usage access",
-                "Lets Prune find apps you don't use and show storage per app.")
+            out += Recommendation(OptimizationSection.RESOURCES, RecommendationKind.USAGE_ACCESS)
         } else {
             val cutoff = System.currentTimeMillis() - 30 * DAY
             val unused = apps.count { !it.facts.isSystem && it.facts.enabled && (usage[it.packageName]?.lastUsed ?: 0L) < cutoff &&
                 installedBefore(it.packageName, cutoff) }
-            if (unused > 0) out += Recommendation(OptimizationSection.BACKGROUND, "$unused apps unused for 30+ days",
-                "Restrict their background activity or uninstall them.")
+            if (unused > 0) out += Recommendation(OptimizationSection.BACKGROUND, RecommendationKind.UNUSED_APPS, count = unused)
         }
         val power = context.getSystemService(PowerManager::class.java)
         val exempt = apps.count { !it.facts.isSystem && it.packageName != context.packageName &&
             runCatching { power.isIgnoringBatteryOptimizations(it.packageName) }.getOrDefault(false) }
-        if (exempt > 0) out += Recommendation(OptimizationSection.BATTERY_EXEMPTIONS, "$exempt apps ignore battery optimization",
-            "Review which of them really need to run unrestricted.")
+        if (exempt > 0) out += Recommendation(OptimizationSection.BATTERY_EXEMPTIONS, RecommendationKind.BATTERY_EXEMPTIONS, count = exempt)
         return out
     }
 

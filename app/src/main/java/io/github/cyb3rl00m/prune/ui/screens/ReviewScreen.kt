@@ -24,7 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import io.github.cyb3rl00m.prune.ui.localization.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,9 +33,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.cyb3rl00m.prune.R
 import io.github.cyb3rl00m.prune.core.model.Risk
 import io.github.cyb3rl00m.prune.core.plan.PlannedChange
 import io.github.cyb3rl00m.prune.ui.AppViewModel
@@ -73,7 +75,7 @@ fun ReviewScreen(vm: AppViewModel, nav: Nav) {
                         LinearProgressIndicator(progress = { if (e.progress.total == 0) 0f else e.progress.done.toFloat() / e.progress.total },
                             modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(8.dp))
-                        Text("Don't close Prune until it is finished.", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.do_not_close), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 item { LogCard(e.progress.log.takeLast(60)) }
@@ -86,8 +88,8 @@ fun ReviewScreen(vm: AppViewModel, nav: Nav) {
             ScreenScaffold("Finished", nav, "result",
                 bottom = {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { vm.undoBatch(e.batch) }, modifier = Modifier.weight(1f).testTag("undo_all")) { Text("Undo all") }
-                        Button(onClick = { vm.resetExec(); nav.back() }, modifier = Modifier.weight(1f).testTag("done")) { Text("Done") }
+                        OutlinedButton(onClick = { vm.undoBatch(e.batch) }, modifier = Modifier.weight(1f).testTag("undo_all")) { Text(stringResource(R.string.undo_all)) }
+                        Button(onClick = { vm.resetExec(); nav.back() }, modifier = Modifier.weight(1f).testTag("done")) { Text(stringResource(R.string.done)) }
                     }
                 }) {
                 item {
@@ -99,7 +101,7 @@ fun ReviewScreen(vm: AppViewModel, nav: Nav) {
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text("$ok of ${e.batch.entries.size} changes applied", style = MaterialTheme.typography.titleMedium)
-                                Text("Verified by reading the state back from Android. Saved in Restore → History.",
+                                Text(stringResource(R.string.verified_state),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -149,7 +151,7 @@ fun ReviewScreen(vm: AppViewModel, nav: Nav) {
                     }
                 } else {
                     Button(onClick = { nav.go(Routes.SETUP) }, modifier = Modifier.fillMaxWidth().testTag("review_setup")) {
-                        Text("Set up Shizuku to apply")
+                        Text(stringResource(R.string.set_up_shizuku_apply))
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -162,7 +164,7 @@ fun ReviewScreen(vm: AppViewModel, nav: Nav) {
                 ) {
                     Icon(Icons.Outlined.Terminal, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Export as ADB script")
+                    Text(stringResource(R.string.export_adb))
                 }
             }
         },
@@ -170,7 +172,7 @@ fun ReviewScreen(vm: AppViewModel, nav: Nav) {
         item {
             PruneCard {
                 Text("${p.changes.size} change${if (p.changes.size == 1) "" else "s"}", style = MaterialTheme.typography.headlineMedium)
-                Text("Nothing has been changed yet. Read the list, remove anything you want to keep, then apply.",
+                Text(stringResource(R.string.nothing_changed),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -237,7 +239,7 @@ private fun ChangeCard(vm: AppViewModel, c: PlannedChange, onRemove: () -> Unit)
             }
         } else {
             TextButton(onClick = { expanded = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-                Text("What this does and the exact command", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.what_exact_command), style = MaterialTheme.typography.labelMedium)
             }
         }
     }

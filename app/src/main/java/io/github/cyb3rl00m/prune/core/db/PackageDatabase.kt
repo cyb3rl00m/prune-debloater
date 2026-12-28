@@ -12,6 +12,8 @@ data class UadEntry(
     @SerialName("l") val list: String,
     @SerialName("r") val removal: String,
     @SerialName("d") val description: String = "",
+    /** Optional app-localized description loaded from packages_uad_ru.json. */
+    val descriptionRu: String? = null,
     @SerialName("dep") val dependencies: List<String> = emptyList(),
     @SerialName("nb") val neededBy: List<String> = emptyList(),
 )
@@ -136,10 +138,18 @@ class PackageDatabase(val files: List<PruneRules>, val uad: Map<String, UadEntry
 
         fun parseRules(text: String): PruneRules = json.decodeFromString(PruneRules.serializer(), text)
 
-        fun parse(rulesJson: List<String>, uadJson: String): PackageDatabase =
-            PackageDatabase(
+        fun parse(rulesJson: List<String>, uadJson: String, uadRuJson: String = "{}"): PackageDatabase {
+            val uad = json.decodeFromString(MapSerializer(String.serializer(), UadEntry.serializer()), uadJson)
+            val russianDescriptions = runCatching {
+                json.decodeFromString(MapSerializer(String.serializer(), String.serializer()), uadRuJson)
+            }.getOrDefault(emptyMap())
+            val localizedUad = uad.mapValues { (packageName, entry) ->
+                entry.copy(descriptionRu = russianDescriptions[packageName]?.takeIf { it.isNotBlank() })
+            }
+            return PackageDatabase(
                 rulesJson.mapNotNull { runCatching { parseRules(it) }.getOrNull() },
-                json.decodeFromString(MapSerializer(String.serializer(), UadEntry.serializer()), uadJson),
+                localizedUad,
             )
+        }
     }
 }

@@ -42,6 +42,8 @@ class Classifier(private val db: PackageDatabase, private val device: DeviceCont
                 level = if (facts.isSystem) 4 else null, description = "Prune could not analyse this package.",
                 notes = emptyList(), groups = emptySet(), warnings = emptyList(), lockedReason = null,
                 recommendedAction = RecommendedAction.REVIEW, inDatabase = false, recovery = recoveryFor(facts),
+                recoveryUsesSystemTemplate = facts.isSystem,
+                recoveryUsesUserTemplate = !facts.isSystem,
             )
         }
 
@@ -79,6 +81,9 @@ class Classifier(private val db: PackageDatabase, private val device: DeviceCont
             inDatabase = uad != null || curated != null, dependencies = uad?.dependencies.orEmpty(),
             neededBy = uad?.neededBy.orEmpty(), communityTier = uad?.removal?.let(::tierName),
             manufacturer = manufacturer, recovery = recovery, regional = regional,
+            descriptionRu = uad?.descriptionRu,
+            recoveryUsesSystemTemplate = curated?.recovery == null && facts.isSystem,
+            recoveryUsesUserTemplate = curated?.recovery == null && !facts.isSystem,
         )
 
         db.lockedReason(pkg)?.let { return locked(it) }
@@ -139,6 +144,9 @@ class Classifier(private val db: PackageDatabase, private val device: DeviceCont
             dependencies = uad?.dependencies.orEmpty(), neededBy = uad?.neededBy.orEmpty(),
             communityTier = uad?.removal?.let(::tierName), manufacturer = manufacturer,
             consequences = curated?.consequences, recovery = recovery, regional = regional,
+            descriptionRu = uad?.descriptionRu,
+            recoveryUsesSystemTemplate = curated?.recovery == null && facts.isSystem,
+            recoveryUsesUserTemplate = curated?.recovery == null && !facts.isSystem,
         )
     }
 

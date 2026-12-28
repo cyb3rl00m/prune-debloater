@@ -14,7 +14,14 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode(val label: String) { SYSTEM("Follow system"), DARK("Dark"), LIGHT("Light") }
 
+enum class AppLanguage(val label: String, val localeTag: String?) {
+    SYSTEM("System default", null),
+    ENGLISH("English", "en"),
+    RUSSIAN("Русский", "ru"),
+}
+
 data class AppSettings(
+    val language: AppLanguage = AppLanguage.SYSTEM,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val method: RemovalMethod = RemovalMethod.DISABLE,
     val fallbackUninstall: Boolean = true,
@@ -33,6 +40,7 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 
 class SettingsStore(private val context: Context) {
     private object K {
+        val language = stringPreferencesKey("language")
         val theme = stringPreferencesKey("theme")
         val method = stringPreferencesKey("method")
         val fallback = booleanPreferencesKey("fallback_uninstall")
@@ -48,6 +56,7 @@ class SettingsStore(private val context: Context) {
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p: Preferences ->
         AppSettings(
+            language = p[K.language]?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() } ?: AppLanguage.SYSTEM,
             theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
             method = p[K.method]?.let { runCatching { RemovalMethod.valueOf(it) }.getOrNull() } ?: RemovalMethod.DISABLE,
             fallbackUninstall = p[K.fallback] ?: true,
@@ -61,6 +70,7 @@ class SettingsStore(private val context: Context) {
         )
     }
 
+    suspend fun setLanguage(v: AppLanguage) = context.dataStore.edit { it[K.language] = v.name }
     suspend fun setTheme(v: ThemeMode) = context.dataStore.edit { it[K.theme] = v.name }
     suspend fun setMethod(v: RemovalMethod) = context.dataStore.edit { it[K.method] = v.name }
     suspend fun setFallback(v: Boolean) = context.dataStore.edit { it[K.fallback] = v }

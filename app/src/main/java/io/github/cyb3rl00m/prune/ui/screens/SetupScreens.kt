@@ -21,17 +21,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
+import io.github.cyb3rl00m.prune.ui.localization.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.cyb3rl00m.prune.BuildConfig
+import io.github.cyb3rl00m.prune.R
 import io.github.cyb3rl00m.prune.core.model.RemovalMethod
+import io.github.cyb3rl00m.prune.core.settings.AppLanguage
 import io.github.cyb3rl00m.prune.core.settings.ThemeMode
 import io.github.cyb3rl00m.prune.ui.AppViewModel
 import io.github.cyb3rl00m.prune.ui.Nav
@@ -68,7 +71,7 @@ fun SetupScreen(vm: AppViewModel, nav: Nav) {
     ScreenScaffold("Access setup", nav, "setup", subtitle = "What Prune can do depends on the access you give it") {
         item {
             PruneCard {
-                Text("Three permission levels", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.three_permission_levels), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
                 StatusLine(true, "1 · Standard (always)", "Scan every package, explain it, show usage, open app settings, uninstall apps you installed.")
                 StatusLine(access.active.name == "SHIZUKU" || access.rootGranted,
@@ -92,28 +95,28 @@ fun SetupScreen(vm: AppViewModel, nav: Nav) {
                     // open the Play listing and keep retrying their session.
                     !access.shizukuInstalled -> {
                         Button(onClick = { open(Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_RELEASES))) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Download Shizuku from GitHub")
+                            Text(stringResource(R.string.download_shizuku))
                         }
                         OutlinedButton(onClick = {
                             open(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=moe.shizuku.privileged.api")))
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Open in my app store") }
+                        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_store)) }
                     }
                     !access.shizukuRunning -> Button(onClick = {
                         context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")?.let { open(it) }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Open Shizuku") }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_shizuku)) }
                     access.shizukuDenied -> Button(onClick = {
                         context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")?.let { open(it) }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Open Shizuku to allow Prune") }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_shizuku_allow)) }
                     !access.shizukuPermission -> Button(onClick = { vm.requestShizuku() }, modifier = Modifier.fillMaxWidth().testTag("authorize_shizuku")) {
-                        Text("Authorize Prune in Shizuku")
+                        Text(stringResource(R.string.authorize_prune))
                     }
-                    else -> OutlinedButton(onClick = { vm.refreshAccess() }, modifier = Modifier.fillMaxWidth()) { Text("Shizuku is ready · Refresh") }
+                    else -> OutlinedButton(onClick = { vm.refreshAccess() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.refresh_shizuku)) }
                 }
                 if (access.privileged) {
                     val connection by vm.connection.collectAsStateWithLifecycle()
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(onClick = { vm.testConnection() }, modifier = Modifier.fillMaxWidth().testTag("test_connection")) {
-                        Text("Test connection")
+                        Text(stringResource(R.string.test_connection))
                     }
                     connection?.let {
                         Spacer(Modifier.height(4.dp))
@@ -141,10 +144,10 @@ fun SetupScreen(vm: AppViewModel, nav: Nav) {
                 ) + runCatching { integration.extraSetupSteps(identity) }.getOrDefault(emptyList())).forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 3.dp)) }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { open(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Open Developer options")
+                    Text(stringResource(R.string.developer_options))
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("With a computer instead: enable USB debugging, connect the phone and run the command Shizuku shows under \"Start by connecting to a computer\", usually:", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.computer_method), style = MaterialTheme.typography.bodySmall)
                 SelectionContainer { Text("adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh", style = MonoStyle, color = MaterialTheme.colorScheme.primary) }
             }
         }
@@ -161,11 +164,11 @@ fun SetupScreen(vm: AppViewModel, nav: Nav) {
                         open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:${context.packageName}")).let {
                             if (it.resolveActivity(context.packageManager) != null) it else Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
                         })
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Open usage access settings") }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_usage_settings)) }
                 }
                 if (!access.writeSecureSettings && !access.privileged) {
                     Spacer(Modifier.height(8.dp))
-                    Text("Or from a computer:", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.open_usage_or), style = MaterialTheme.typography.bodySmall)
                     SelectionContainer { Text("adb shell pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS", style = MonoStyle, color = MaterialTheme.colorScheme.primary) }
                 }
             }
@@ -175,7 +178,7 @@ fun SetupScreen(vm: AppViewModel, nav: Nav) {
             PruneCard {
                 StatusLine(access.rootGranted, "Root access", "Only if the phone is rooted (Magisk, KernelSU, APatch). Rooting usually needs an unlocked bootloader, can break banking and payment apps, and on Samsung trips Knox permanently. Prune never asks you to root.")
                 Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { vm.requestRoot() }, modifier = Modifier.fillMaxWidth()) { Text("Request root access") }
+                OutlinedButton(onClick = { vm.requestRoot() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.request_root)) }
             }
         }
         item { SectionHeader("Without Shizuku or root") }
@@ -190,6 +193,17 @@ fun SettingsScreen(vm: AppViewModel, nav: Nav) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     ScreenScaffold("Settings", nav, "settings") {
+        item { SectionHeader("Language") }
+        item {
+            PruneCard {
+                AppLanguage.entries.forEach { language ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(s.language == language, { vm.update { setLanguage(language) } })
+                        Text(language.label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
         item { SectionHeader("Appearance") }
         item {
             PruneCard {
@@ -204,7 +218,7 @@ fun SettingsScreen(vm: AppViewModel, nav: Nav) {
         item { SectionHeader("Debloating") }
         item {
             PruneCard {
-                Text("Default method", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.default_method), style = MaterialTheme.typography.titleSmall)
                 RemovalMethod.entries.forEach { m ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
                         RadioButton(s.method == m, { vm.update { setMethod(m) } })
@@ -228,22 +242,22 @@ fun SettingsScreen(vm: AppViewModel, nav: Nav) {
                 KeyValue("Package database", "${vm.repo.database.updated} · ${vm.repo.database.uad.size} community entries · ${vm.repo.database.curatedCount} curated in ${vm.repo.database.files.size} rule files")
                 KeyValue("License", "GPL-3.0-or-later")
                 Spacer(Modifier.height(8.dp))
-                Text("Package descriptions come from the Universal Android Debloater Next Generation community list (GPL-3.0). Prune's own safety rules always override it.",
+                Text(stringResource(R.string.community_description_attribution),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/cyb3rl00m/prune-debloater"))) }
-                }, modifier = Modifier.fillMaxWidth()) { Text("Source code on GitHub") }
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.source_github)) }
                 Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { nav.go(Routes.SETUP) }, modifier = Modifier.fillMaxWidth()) { Text("Access setup") }
+                OutlinedButton(onClick = { nav.go(Routes.SETUP) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.access_setup)) }
                 Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { nav.go(Routes.DEVICE) }, modifier = Modifier.fillMaxWidth()) { Text("Device information") }
+                OutlinedButton(onClick = { nav.go(Routes.DEVICE) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.device_information)) }
                 Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { nav.go(Routes.COMPAT) }, modifier = Modifier.fillMaxWidth().testTag("open_compat")) { Text("Compatibility report") }
+                OutlinedButton(onClick = { nav.go(Routes.COMPAT) }, modifier = Modifier.fillMaxWidth().testTag("open_compat")) { Text(stringResource(R.string.compatibility_report)) }
             }
         }
         item {
-            Text("Prune is not affiliated with any phone manufacturer or with Google. Brand and product names are trademarks of their owners.",
+            Text(stringResource(R.string.about_disclaimer),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(4.dp))
         }
     }
@@ -257,7 +271,7 @@ fun DeviceScreen(vm: AppViewModel, nav: Nav) {
     ScreenScaffold("Device information", nav, "device") {
         val dev = d
         if (dev == null) {
-            item { Text("Reading…") }
+            item { Text(stringResource(R.string.reading_short)) }
             return@ScreenScaffold
         }
         item {

@@ -8,12 +8,16 @@ Inputs
 
 Outputs (app/src/main/assets/)
   packages_uad.json      manufacturer, Google, AOSP, carrier and common preload entries, compact keys
+  packages_uad_ru.json   optional Russian descriptions, maintained separately from upstream data
   rules/*.json           validated copies of the rule files
   rules/index.json       list of rule files, core first
 
 Run from the repository root:  python3 tools/build_db.py
 Update the community data first with: curl -o tools/uad_lists.json \
   https://raw.githubusercontent.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/main/resources/assets/uad_lists.json
+
+The Russian overlay is intentionally not rewritten by this script. Generate it with
+  python tools/translate_uad.py and validate it with tools/check_localization.py.
 """
 import json
 import re
